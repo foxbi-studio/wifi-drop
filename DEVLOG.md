@@ -205,3 +205,16 @@
 - `selftest.py` 66 项仍全过；重新打包 `dist\码传.exe`（20.8 MB）。
 - 逐处截图核对：标题栏是纸飞机、任务栏按钮放大 8 倍是纸飞机、桌面快捷方式放大 4 倍是纸飞机（带快捷方式箭头）。
 - 期间重启过一次资源管理器，仅用于刷新图标缓存。
+
+## 2026-12-31 第七轮：把快捷方式修复固化进仓库
+
+**背景**：上一轮只修了本机桌面上的那个 .lnk，仓库里没有任何能生成 / 修正快捷方式的代码，换台机器打包后仍会拿到空白程序图标。
+
+**改动**
+- 新增 `tools\make-shortcut.ps1`：在桌面创建或修正「码传」快捷方式，目标 `dist\码传.exe`、起始位置 dist、图标一律指向 `assets\app.ico,0`（ico 缺失时退回 `exe,0`），保存后 `ie4uinit -show` 刷缓存。
+- `build.ps1` 收尾加一步：桌面已存在 `码传.lnk` 且图标不是 `assets\app.ico,0` 时自动改正（不新建，不做别的改动）。
+- README 目录结构补上该脚本，常见问题补「桌面快捷方式显示成空白程序图标」的成因与修法。
+
+**验证**
+- `build.ps1` 通过 PowerShell 语法解析，0 错误。
+- `tools\make-shortcut.ps1` 实跑一遍，产出的 lnk：`TargetPath=dist\码传.exe`、`WorkingDirectory=dist`、`IconLocation=assets\app.ico,0`。

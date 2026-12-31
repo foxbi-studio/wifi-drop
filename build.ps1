@@ -34,3 +34,17 @@ Copy-Item -LiteralPath $raw -Destination $out -Force
 
 $mb = [math]::Round((Get-Item -LiteralPath $out).Length / 1MB, 1)
 Write-Host "已生成：$out（$mb MB）"
+
+# 顺手把已有桌面快捷方式的图标指正
+# 早期版本指向 "码传.exe,0"，PyInstaller 的图标组 ID 是 1，取 0 取不到会显示成空白程序图标
+$deskLnk = Join-Path ([Environment]::GetFolderPath('Desktop')) '码传.lnk'
+if ((Test-Path -LiteralPath $deskLnk) -and (Test-Path -LiteralPath $icon)) {
+    $ws = New-Object -ComObject WScript.Shell
+    $sc = $ws.CreateShortcut($deskLnk)
+    $want = "$icon,0"
+    if ($sc.IconLocation -ne $want) {
+        $sc.IconLocation = $want
+        $sc.Save()
+        Write-Host "已修正桌面快捷方式图标：$want"
+    }
+}

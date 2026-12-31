@@ -108,7 +108,7 @@ assets/icon_src.png     图标原图
 assets/make_icon.py     从原图生成透明 PNG 与 ICO
 build.ps1               一键打包单文件 exe
 selftest.py             66 项自测
-tools/                  手工验收脚本（截图 / 断线复现 / 压测）
+tools/                  手工验收脚本（截图 / 断线复现 / 压测）+ make-shortcut.ps1
 screenshots/            界面截图
 DEVLOG.md               开发日志，按轮次记录每次改动与踩坑
 ```
@@ -127,6 +127,12 @@ DEVLOG.md               开发日志，按轮次记录每次改动与踩坑
 **下载到一半失败**：条目会留在手机页，显示「上次中断 · 已发 x%」，再点一次是从头传（浏览器端不做断点续传），局域网内重传一般很快。
 
 **杀毒软件报毒**：PyInstaller onefile 打包的程序常见误报，可自行用源码运行或把 exe 加入白名单。
+
+**桌面快捷方式显示成空白程序图标**：快捷方式的图标要直接指向 `assets\app.ico`，不能指 `码传.exe,0`（PyInstaller 打进去的图标组 ID 是 1，取 0 取不到，Windows 就退回空白程序图标）。跑一次下面的命令会自动建好或修正：
+
+```powershell
+& .\tools\make-shortcut.ps1
+```
 
 ## 已知限制
 
