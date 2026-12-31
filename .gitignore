@@ -1,0 +1,19 @@
+# 虚拟环境 / 打包中间产物
+.venv/
+build/
+dist/
+__pycache__/
+*.pyc
+*.spec
+
+# 运行期生成（收到的照片视频、日志）
+接收/
+*.log
+
+# 旧版界面截图，不入库
+screenshots/legacy/
+
+# 系统杂物
+Thumbs.db
+desktop.ini
+.DS_Store

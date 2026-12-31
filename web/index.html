@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFF7EF">
+<title>码传</title>
+<style>
+:root{
+  --bg:#FFF7EF; --card:#FFFFFF; --line:#F0E2D0; --ink:#4A3B32; --ink2:#9A8878;
+  --peach:#FFA98F; --peach2:#F79276; --sky:#8FC7FF; --mint:#6FD3B8; --sun:#FFD66B;
+  --ok:#3FA97C; --bad:#E2655B; --track:#F6EBDD;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+body{
+  margin:0;background:var(--bg);color:var(--ink);padding:20px 16px 44px;
+  font:16px/1.55 -apple-system,"HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  -webkit-text-size-adjust:100%;overflow-x:hidden;
+}
+header{text-align:center;margin:6px 0 20px}
+.logo{width:56px;height:56px;margin:0 auto 6px;display:block}
+h1{font-size:26px;margin:0;letter-spacing:3px}
+.sub{color:var(--ink2);font-size:13px;margin:6px 0 0}
+
+.pick input{display:none}
+.pick label{
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  background:var(--peach);color:#fff;font-size:19px;font-weight:700;letter-spacing:1px;
+  padding:19px 14px;border-radius:22px;border:2.5px solid var(--ink);
+  box-shadow:0 5px 0 var(--ink);margin-bottom:18px;user-select:none;
+  transition:transform .08s ease, box-shadow .08s ease;
+}
+.pick label:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+
+.item{
+  background:var(--card);border:2px solid var(--line);border-radius:18px;
+  padding:12px 14px;margin-bottom:10px;animation:pop .18s ease;
+}
+@keyframes pop{from{transform:scale(.97);opacity:.5}to{transform:none;opacity:1}}
+.item .fn{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.item .bar{height:8px;background:var(--track);border-radius:4px;overflow:hidden;margin:8px 0 4px}
+.item .bar i{display:block;height:100%;width:0;background:var(--sky);transition:width .12s}
+.item.done .bar i{background:var(--ok)}
+.item.err .bar i{background:var(--bad)}
+.item .st{font-size:12px;color:var(--ink2)}
+.item.done .st{color:var(--ok)}
+.item.err .st{color:var(--bad)}
+
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:26px 2px 10px}
+.row h2{font-size:13px;margin:0;color:var(--ink2);font-weight:700;letter-spacing:1px;
+  min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini{flex:0 0 auto;background:var(--card);border:2px solid var(--line);color:var(--ink2);
+  border-radius:12px;padding:5px 13px;font-size:13px;font-family:inherit}
+.mini:active{transform:translateY(1px)}
+
+ul{list-style:none;padding:0;margin:0}
+li{
+  background:var(--card);border:2px solid var(--line);border-radius:18px;margin-bottom:9px;
+  display:flex;align-items:center;gap:12px;padding:9px;overflow:hidden;max-width:100%;
+  box-shadow:0 2px 0 rgba(74,59,50,.05);animation:pop .18s ease;
+}
+li.tap{cursor:pointer}
+li.tap:active{transform:translateY(1px)}
+li img,li .ph{
+  width:52px;height:52px;border-radius:14px;object-fit:cover;background:#FDF1E4;
+  flex:0 0 52px;display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--ink2);
+}
+li .meta{min-width:0;flex:1 1 0;overflow:hidden}
+li .n{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+li .d{font-size:12px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+li .go{flex:0 0 auto;color:var(--ink2);font-size:18px;line-height:1;padding:0 2px}
+li .get{
+  flex:0 0 auto;background:var(--sky);border:2.5px solid var(--ink);color:var(--ink);
+  font-size:13px;font-weight:700;border-radius:14px;padding:7px 15px;font-family:inherit;
+  text-decoration:none;line-height:1.2;box-shadow:0 3px 0 var(--ink);
+}
+li .get:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+li.pushitem{cursor:default}
+li .d.doing{color:#C98A2E}
+li .d.failed{color:var(--bad);font-weight:600}
+.ph.up{background:#E9F8F3;color:var(--ok)}
+.tip{color:var(--ink2);font-size:12px;line-height:1.55;margin:-4px 2px 12px}
+.empty{color:var(--ink2);font-size:13px;background:none;border:none;box-shadow:none;
+  padding:14px 4px;cursor:default;justify-content:center;animation:none}
+</style>
+</head>
+<body>
+
+<header>
+  <svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
+    <rect x="3" y="3" width="58" height="58" rx="15" fill="#FFF7EF" stroke="#4A3B32" stroke-width="3"/>
+    <path d="M50 16 14 30l13 5 3 12 6-10 11 4z" fill="#8FC7FF" stroke="#4A3B32" stroke-width="2.6"
+          stroke-linejoin="round"/>
+    <path d="M50 16 27 35" fill="none" stroke="#4A3B32" stroke-width="2.6" stroke-linecap="round"/>
+    <circle cx="16" cy="46" r="2.4" fill="#FFA98F"/>
+    <circle cx="24" cy="51" r="1.8" fill="#FFA98F"/>
+  </svg>
+  <h1>码传</h1>
+  <p class="sub">手机和电脑连同一个 Wi-Fi，扫一下就能互传</p>
+</header>
+
+<div class="pick">
+  <input id="picker" type="file" multiple accept="image/*,video/*">
+  <label for="picker">↑ 传照片 / 视频 给电脑</label>
+</div>
+<div id="queue"></div>
+
+<section id="pushblock" style="display:none">
+  <div class="row"><h2 id="pushhead">电脑发来的</h2></div>
+  <p class="tip">下完的那条会自动从这页消失。没下成或中途断了的会留在这里，标着「上次中断」，再点一次就行。</p>
+  <ul id="pushlist"></ul>
+</section>
+
+<section>
+  <div class="row"><h2 id="head">电脑里已收到</h2><button id="rf" class="mini" type="button">刷新</button></div>
+  <ul id="list"><li class="empty">加载中…</li></ul>
+</section>
+
+<script>
+var picker=document.getElementById('picker'),queue=document.getElementById('queue'),
+    listEl=document.getElementById('list'),head=document.getElementById('head');
+var tasks=[],running=false,timer=null;
+
+/* 写操作统一带这个头：其它网页的跨站表单带不上，能挡掉往电脑塞文件 */
+var CSRF={'X-MaChuan':'1'};
+
+picker.addEventListener('change',function(){
+  var fs=Array.prototype.slice.call(picker.files);
+  picker.value='';
+  if(!fs.length)return;
+  for(var i=0;i<fs.length;i++){tasks.push({file:fs[i],el:addRow(fs[i])});}
+  pump();
+});
+
+function addRow(file){
+  var el=document.createElement('div');el.className='item';
+  var fn=document.createElement('div');fn.className='fn';fn.textContent=file.name;
+  var bar=document.createElement('div');bar.className='bar';bar.appendChild(document.createElement('i'));
+  var st=document.createElement('div');st.className='st';st.textContent='等待中…';
+  el.appendChild(fn);el.appendChild(bar);el.appendChild(st);
+  queue.insertBefore(el,queue.firstChild);
+  return el;
+}
+
+function pump(){
+  if(running)return;
+  running=true;
+  (function next(){
+    if(!tasks.length){running=false;loadList();setTimeout(loadList,800);return;}
+    upload(tasks.shift()).then(next);
+  })();
+}
+
+function upload(t){
+  var file=t.file,el=t.el;
+  var fill=el.querySelector('.bar i'),st=el.querySelector('.st');
+  return new Promise(function(done){
+    var xhr=new XMLHttpRequest();
+    var q='?name='+encodeURIComponent(file.name)+'&mtime='+(file.lastModified||Date.now());
+    xhr.open('POST','/upload'+q,true);
+    xhr.setRequestHeader('Content-Type',file.type||'application/octet-stream');
+    xhr.setRequestHeader('X-MaChuan','1');
+    xhr.upload.onprogress=function(e){
+      if(e.lengthComputable){
+        fill.style.width=(e.loaded/e.total*100).toFixed(1)+'%';
+        st.textContent=fmt(e.loaded)+' / '+fmt(e.total);
+      }
+    };
+    xhr.onload=function(){
+      if(xhr.status===200){
+        fill.style.width='100%';
+        var saved='';
+        try{saved=(JSON.parse(xhr.responseText)||{}).name||''}catch(e){}
+        st.textContent='已存进电脑 · '+fmt(file.size)+(saved?' · '+saved:'');
+        el.className='item done';
+      }else if(xhr.status===413){
+        st.textContent='失败：文件太大（上限 8 GB）';
+        el.className='item err';
+      }else{
+        st.textContent='失败：电脑返回 '+xhr.status;
+        el.className='item err';
+      }
+      done();
+    };
+    xhr.onerror=function(){
+      st.textContent='失败：连不上电脑，确认手机和电脑在同一个 Wi-Fi';
+      el.className='item err';
+      done();
+    };
+    xhr.send(file);
+  });
+}
+
+function fmt(n){
+  var u=['B','KB','MB','GB'],i=0;
+  while(n>=1024&&i<u.length-1){n/=1024;i++;}
+  return (i?n.toFixed(1):n)+' '+u[i];
+}
+
+function loadList(){
+  fetch('/api/list?t='+Date.now()).then(function(r){return r.json()}).then(function(d){
+    var fs=d.files||[];
+    if(!fs.length){
+      listEl.innerHTML='<li class="empty">还没有文件，上面选好就开始传</li>';
+      head.textContent='电脑里已收到';
+      return;
+    }
+    var frag=document.createDocumentFragment(),total=0;
+    for(var i=0;i<fs.length;i++){
+      var f=fs[i];total+=f.size;
+      var li=document.createElement('li');li.className='tap';
+      if(f.image){
+        var img=document.createElement('img');img.loading='lazy';img.src=f.url;img.alt='';
+        li.appendChild(img);
+      }else{
+        var ph=document.createElement('div');ph.className='ph';ph.textContent=f.video?'▶':'▤';
+        li.appendChild(ph);
+      }
+      var meta=document.createElement('div');meta.className='meta';
+      var n=document.createElement('div');n.className='n';n.textContent=f.name;n.title=f.name;
+      var dd=document.createElement('div');dd.className='d';
+      dd.textContent=f.when+' · '+fmt(f.size)+(f.video?' · 点击播放':' · 点击打开');
+      meta.appendChild(n);meta.appendChild(dd);
+      var go=document.createElement('div');go.className='go';go.textContent='›';
+      li.appendChild(meta);li.appendChild(go);
+      li.setAttribute('role','button');
+      li.addEventListener('click',function(u){return function(){window.open(u,'_blank');};}(f.url));
+      frag.appendChild(li);
+    }
+    listEl.innerHTML='';listEl.appendChild(frag);
+    head.textContent='电脑里已收到 · '+fs.length+' 个 · '+fmt(total);
+  }).catch(function(){});
+}
+
+function renderPushed(fs){
+  var block=document.getElementById('pushblock'),headEl=document.getElementById('pushhead'),
+      ul=document.getElementById('pushlist');
+  if(!fs.length){block.style.display='none';ul.innerHTML='';return;}
+  block.style.display='block';
+  headEl.textContent='电脑发来的 · '+fs.length+' 个';
+  var frag=document.createDocumentFragment();
+  for(var i=0;i<fs.length;i++){
+    (function(f){
+      var li=document.createElement('li');li.className='pushitem';
+      var ph=document.createElement('div');ph.className='ph up';ph.textContent='↓';
+      var meta=document.createElement('div');meta.className='meta';
+      var n=document.createElement('div');n.className='n';n.textContent=f.name;n.title=f.name;
+      var rel=(f.rel&&f.rel!==f.name)?f.rel:'';
+      var pc=f.size>0?Math.min(100,Math.round(f.got*100/f.size)):0;
+      var st,cls,retry=false;
+      if(f.status==='failed'){
+        st='上次中断'+(f.fail_at?' '+f.fail_at:'')+' · 已发 '+pc+'%';cls=' failed';retry=true;
+      }else if(f.got>0){
+        st='没下完 · 已发 '+pc+'%';cls=' doing';
+      }else{
+        st='待下载';
+      }
+      var dd=document.createElement('div');
+      dd.className='d'+cls;
+      dd.textContent=fmt(f.size)+' · '+st+(rel?' · '+rel:'');
+      meta.appendChild(n);meta.appendChild(dd);
+      var a=document.createElement('a');
+      a.className='get';a.href='/push/'+f.id;
+      a.textContent=retry?'重下':'下载';
+      a.setAttribute('download',f.name);
+      a.addEventListener('click',function(){
+        dd.className='d doing';
+        dd.textContent=fmt(f.size)+' · 传输中…'+(rel?' · '+rel:'');
+        setTimeout(loadPushed,2500);
+      });
+      li.appendChild(ph);li.appendChild(meta);li.appendChild(a);
+      frag.appendChild(li);
+    })(fs[i]);
+  }
+  ul.innerHTML='';ul.appendChild(frag);
+}
+
+function loadPushed(){
+  fetch('/api/pushed?t='+Date.now()).then(function(r){return r.json()})
+    .then(function(d){renderPushed(d.files||[])}).catch(function(){});
+}
+
+document.getElementById('rf').addEventListener('click',function(){loadList();loadPushed();});
+
+function startPolling(){
+  if(timer)return;
+  timer=setInterval(function(){loadList();loadPushed();},3000);
+}
+function stopPolling(){
+  if(!timer)return;
+  clearInterval(timer);timer=null;
+}
+
+/* 切到后台就停止轮询，省电；回来立刻刷一次 */
+document.addEventListener('visibilitychange',function(){
+  if(document.hidden){stopPolling();}
+  else{loadList();loadPushed();startPolling();}
+});
+
+loadList();loadPushed();startPolling();
+</script>
+</body>
+</html>

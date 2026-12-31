@@ -1,0 +1,3 @@
+# 打包依赖（build.ps1 用）
+-r requirements.txt
+pyinstaller>=6.0
