@@ -814,14 +814,32 @@ def build_ui(ips, port):
     f_addr = tkfont.Font(family="Consolas", size=12, weight="bold")
 
     # 窗口 / 任务栏图标（exe 图标另由 PyInstaller 打进去）
+    # 注意：PhotoImage 自身不持有 Tk 引用，用完必须存进 root 的属性里，
+    # 否则会被 Python 回收，标题栏和任务栏的图标就退回默认的小方块。
     logo_big = None
+    art_dir = os.path.join(res_dir(), "assets")
+    png_path = os.path.join(art_dir, "app.png")
+    ico_path = os.path.join(art_dir, "app.ico")
     try:
-        ico_path = os.path.join(res_dir(), "assets", "app.png")
-        logo_big = ImageTk.PhotoImage(Image.open(ico_path).resize((72, 72), Image.LANCZOS))
+        logo_big = ImageTk.PhotoImage(Image.open(png_path).resize((72, 72), Image.LANCZOS))
         root._logo = logo_big
-        root.iconphoto(True, ImageTk.PhotoImage(Image.open(ico_path).resize((64, 64), Image.LANCZOS)))
     except Exception:
-        pass
+        logo_big = None
+
+    got_ico = False
+    try:
+        # ico 里有多档尺寸，Windows 会挑最合适的一档画标题栏和任务栏，最清晰
+        if os.path.exists(ico_path):
+            root.iconbitmap(default=ico_path)
+            got_ico = True
+    except Exception:
+        got_ico = False
+    if not got_ico:
+        try:
+            root._icon = ImageTk.PhotoImage(Image.open(png_path).resize((64, 64), Image.LANCZOS))
+            root.iconphoto(True, root._icon)
+        except Exception:
+            pass
 
     head = tk.Frame(root, bg=BG)
     head.pack(fill="x", padx=24, pady=(14, 0))
@@ -1182,7 +1200,18 @@ def clean_stale_tmp():
                     pass
 
 
+def set_app_id():
+    """给进程一个独立 AppUserModelID，任务栏才会当成独立程序、用我们自己的图标和分组。"""
+    try:
+        import ctypes
+
+        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("FoxbiStudio.MaChuan")
+    except Exception:
+        pass
+
+
 def main():
+    set_app_id()
     if not single_instance():
         return 0
     os.makedirs(RECV_ROOT, exist_ok=True)

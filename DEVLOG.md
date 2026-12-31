@@ -187,3 +187,21 @@
 **踩坑**
 - `build.ps1` 再确认一次：`& .\build.ps1 | Select-Object -First N` 会提前终止管道导致 PyInstaller 被打断、exe 时间戳不变、看似成功实则没出包；必须 `*>&1 | Out-File build.log` 再读尾部。
 - `scan_files` 加缓存后，自测的「文件计数」断言一度失败，靠落盘后 `bump_scan()` 修复。
+
+## 2026-12-31 第六轮：桌面快捷方式 / 窗口 / 任务栏图标不更新
+
+**报障**：桌面快捷方式和电脑端窗口的图标都没换成纸飞机。
+
+**定位（都是实测截图定位，不是猜）**
+- 桌面 `.lnk` 的 `IconLocation` 是 `码传.exe,0`。PyInstaller 打进去的图标组 ID 是 1，取 `0` 拿不到 → shell 退回通用的"白窗口+齿轮"空白程序图标。重启资源管理器后依旧，所以不是图标缓存的问题。放大截取桌面图标像素确认。
+- 窗口图标：`root.iconphoto(True, ImageTk.PhotoImage(...))` 把临时对象直接传进去，没有留引用；PhotoImage 被 Python 回收后 Tk 侧图像随之销毁，标题栏 / 任务栏就退回残缺的小方块。截取标题栏放大 4 倍确认。
+
+**修复**
+- 桌面快捷方式重建：`IconLocation` 改为 `D:\wifi-drop\assets\app.ico,0`（ico 内含 16/24/32/48/64/128/256 多档，shell 直接取用），随后 `ie4uinit -ClearIconCache` + 刷缓存。
+- 窗口图标：优先 `root.iconbitmap(default=assets\app.ico)`（Windows 自己挑最合适的尺寸画标题栏与任务栏，16px 下最清晰）；ico 缺失时退回 `iconphoto`，并把 PhotoImage **存进 root 属性**，避免被回收。
+- 新增 `set_app_id()`：`SetCurrentProcessExplicitAppUserModelID("FoxbiStudio.MaChuan")`，任务栏据此把码传当成独立程序归组、用程序自己的图标，不再跟宿主混在一起。
+
+**验收**
+- `selftest.py` 66 项仍全过；重新打包 `dist\码传.exe`（20.8 MB）。
+- 逐处截图核对：标题栏是纸飞机、任务栏按钮放大 8 倍是纸飞机、桌面快捷方式放大 4 倍是纸飞机（带快捷方式箭头）。
+- 期间重启过一次资源管理器，仅用于刷新图标缓存。
