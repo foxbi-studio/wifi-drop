@@ -175,7 +175,7 @@ function upload(t){
         st.textContent='已存进电脑 · '+fmt(file.size)+(saved?' · '+saved:'');
         el.className='item done';
       }else if(xhr.status===413){
-        st.textContent='失败：文件太大（上限 8 GB）';
+        st.textContent='失败：文件太大';
         el.className='item err';
       }else{
         st.textContent='失败：电脑返回 '+xhr.status;

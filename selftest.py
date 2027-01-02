@@ -200,6 +200,7 @@ def main_test():
     check("首页带 CSP", "Content-Security-Policy" in hdr, list(hdr.keys()))
     check("首页来自 web/index.html", "扫一下就能互传" in body.decode("utf-8"))
     check("服务器带并发上限", isinstance(srv, main.BoundedServer), type(srv).__name__)
+    check("上传不设单文件大小上限", not hasattr(main, "MAX_UPLOAD"))
 
     # 11) 电脑 → 手机：取件式待下载队列
     src = os.path.join(SRC, "发往手机")

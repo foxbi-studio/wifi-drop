@@ -26,7 +26,6 @@ RECV_FOLDER_NAME = "接收"
 CHUNK = 1024 * 1024
 
 # --- 安全与容量上限（都不改变正常使用体验）
-MAX_UPLOAD = 8 * 1024 ** 3      # 单个文件上限 8 GB
 MAX_CONCURRENT = 24             # 同时处理的连接数上限
 MAX_PUSH_ITEMS = 3000           # 待发送列表最多条目数
 LAN_ONLY = True                 # 只接受私有网段 / 本机来源
@@ -660,10 +659,6 @@ class Handler(BaseHTTPRequestHandler):
             length = 0
         if length <= 0:
             self._json({"ok": False, "error": "empty body"}, 400)
-            return
-        if length > MAX_UPLOAD:
-            self.close_connection = True
-            self._json({"ok": False, "error": "文件超过 8 GB 上限"}, 413)
             return
 
         ctype = (self.headers.get("Content-Type") or "").split(";")[0].strip()
